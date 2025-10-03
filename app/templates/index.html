@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCP IDP Demo App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: #f7f9fc;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .files-list {
+            list-style: none;
+        }
+
+        .file-item {
+            background: #f7f9fc;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .file-item:hover {
+            transform: translateX(5px);
+            background: #eef2f7;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .file-size {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #10b981;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .architecture {
+            background: #f7f9fc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .architecture h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .architecture ul {
+            list-style-position: inside;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 GCP IDP Demo Application</h1>
+            <p class="subtitle">Running on GKE with Cloud CDN & Load Balancer</p>
+        </header>
+
+        <div class="card">
+            <h2>Application Information <span class="status-badge" id="status">Loading...</span></h2>
+            <div class="info-grid" id="appInfo">
+                <div class="loading">Loading application info...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🌐 CDN Architecture (Two Origins)</h2>
+            <div id="architectureInfo">
+                <div class="loading">Loading architecture info...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🏗️ Infrastructure Architecture</h2>
+            <div class="architecture">
+                <h3>GCP Components:</h3>
+                <ul>
+                    <li><strong>VPC Network:</strong> Private subnet with Cloud NAT for egress</li>
+                    <li><strong>GKE Cluster:</strong> Private nodes (3 zones) running this Flask application</li>
+                    <li><strong>Cloud Load Balancer:</strong> Global HTTP load balancer with static IP</li>
+                    <li><strong>Cloud CDN:</strong> Two backends (GKE NEG + GCS bucket)</li>
+                    <li><strong>Network Endpoint Groups (NEG):</strong> Standalone NEGs in each zone</li>
+                    <li><strong>Cloud Storage:</strong> GCS bucket for static files (/static/*)</li>
+                    <li><strong>Artifact Registry:</strong> Docker image repository</li>
+                    <li><strong>Terraform State:</strong> GCS backend for state management</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <p>Deployed on Google Cloud Platform | Managed by Terraform</p>
+        </footer>
+    </div>
+
+    <script>
+        // Fetch application info
+        async function loadAppInfo() {
+            try {
+                const response = await fetch('/api/info');
+                const data = await response.json();
+                
+                document.getElementById('status').textContent = 'Healthy';
+                document.getElementById('appInfo').innerHTML = `
+                    <div class="info-item">
+                        <div class="info-label">Application Name</div>
+                        <div class="info-value">${data.app_name}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Hostname (Pod)</div>
+                        <div class="info-value">${data.hostname}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Environment</div>
+                        <div class="info-value">${data.environment}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Version</div>
+                        <div class="info-value">${data.version}</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading app info:', error);
+                document.getElementById('status').textContent = 'Error';
+                document.getElementById('status').style.background = '#ef4444';
+            }
+        }
+
+        // Fetch CDN architecture info
+        async function loadArchitectureInfo() {
+            try {
+                const response = await fetch('/api/info/architecture');
+                const data = await response.json();
+                
+                document.getElementById('architectureInfo').innerHTML = `
+                    <div class="architecture">
+                        <h3>Origin 1: ${data.origin_1.type}</h3>
+                        <ul>
+                            <li><strong>Serves:</strong> ${data.origin_1.serves}</li>
+                            <li><strong>Paths:</strong> ${data.origin_1.paths.join(', ')}</li>
+                            <li><strong>CDN Enabled:</strong> ${data.origin_1.cdn_enabled ? 'Yes' : 'No'}</li>
+                        </ul>
+                        
+                        <h3 style="margin-top: 20px;">Origin 2: ${data.origin_2.type}</h3>
+                        <ul>
+                            <li><strong>Serves:</strong> ${data.origin_2.serves}</li>
+                            <li><strong>Paths:</strong> ${data.origin_2.paths.join(', ')}</li>
+                            <li><strong>CDN Enabled:</strong> ${data.origin_2.cdn_enabled ? 'Yes' : 'No'}</li>
+                            <li><strong>Note:</strong> ${data.origin_2.note}</li>
+                        </ul>
+                        
+                        <h3 style="margin-top: 20px;">Example Static URLs:</h3>
+                        <ul>
+                            ${data.example_static_files.map(url => `<li><code>${url}</code></li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading architecture info:', error);
+                document.getElementById('architectureInfo').innerHTML = '<p class="loading">Error loading architecture info</p>';
+            }
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAppInfo();
+            loadArchitectureInfo();
+        });
+    </script>
+</body>
+</html>
