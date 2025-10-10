@@ -1,0 +1,21 @@
+replicaCount: 3
+
+image:
+  repository: europe-north1-docker.pkg.dev/viacheslav-horbachov-idp/viacheslav-horbachov-flask-app/flask-app
+  pullPolicy: Always
+  tag: "v2"
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+

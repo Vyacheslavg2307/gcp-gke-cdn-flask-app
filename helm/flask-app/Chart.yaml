@@ -1,0 +1,8 @@
+apiVersion: v2
+name: flask-app
+description: A Helm chart for Flask application on GKE with Cloud CDN
+type: application
+version: 1.0.0
+appVersion: "v1"
+maintainers:
+  - name: Viacheslav Horbachov
