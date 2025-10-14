@@ -1,0 +1,6 @@
+project_id                = "viacheslav-horbachov-idp"
+region                    = "europe-north1"
+terraform_state_bucket    = "viacheslav-horbachov-idp-tf-state"
+gke_cluster_name          = "viacheslav-horbachov-gke"
+artifact_registry_repo_id = "viacheslav-horbachov-flask-app"
+app_name                  = "flask-app"
